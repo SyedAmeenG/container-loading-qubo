@@ -63,7 +63,7 @@ def test_scale_instance_fits_and_recomputes_weight() -> None:
     assert scale_s > 0
     assert len(scaled) == 20
     for pkg in scaled:
-        assert abs(pkg.weight - (pkg.volume / 1000.0)) < 1e-9
+        assert abs(pkg.weight - (pkg.volume / 1_000_000.0) * 500.0) < 1e-9
         assert any(
             dx <= container.length and dy <= container.width and dz <= container.height
             for dx, dy, dz in pkg.orientations()
@@ -113,3 +113,41 @@ def test_json_round_trip_identical(tmp_path: Path) -> None:
     assert loaded_c == container
     assert loaded_pkgs == scaled
     assert loaded_prov == provenance
+
+
+def test_processed_datasets_density_and_stress_case() -> None:
+    processed_dir = Path(__file__).resolve().parent.parent / "data" / "processed"
+    expected_names = ("small", "medium", "large", "large_weight_stress")
+    for name in expected_names:
+        path = processed_dir / f"{name}.json"
+        assert path.exists(), f"Missing processed dataset: {path}"
+        container, pkgs, prov = load_instance_json(path)
+        assert prov["density_kg_m3"] == 500.0
+        assert prov["max_payload_kg"] == container.max_weight
+        for pkg in pkgs:
+            expected_wt = (pkg.volume / 1_000_000.0) * 500.0
+            assert abs(pkg.weight - expected_wt) < 1e-6
+
+    large_c, large_pkgs, _ = load_instance_json(processed_dir / "large.json")
+    stress_c, stress_pkgs, _ = load_instance_json(processed_dir / "large_weight_stress.json")
+    assert stress_c.max_weight == 12000.0
+    assert (stress_c.length, stress_c.width, stress_c.height) == (
+        large_c.length,
+        large_c.width,
+        large_c.height,
+    )
+    assert stress_pkgs == large_pkgs
+
+
+def test_raw_files_match_checksums() -> None:
+    import hashlib
+
+    checksum_file = RAW_DIR / "CHECKSUMS.txt"
+    assert checksum_file.exists(), "Missing data/raw/CHECKSUMS.txt"
+    lines = [ln.strip() for ln in checksum_file.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    assert len(lines) == 7
+    for line in lines:
+        expected_hex, filename = line.split()
+        actual_hex = hashlib.sha256((RAW_DIR / filename).read_bytes()).hexdigest()
+        assert actual_hex == expected_hex, f"Checksum mismatch for {filename}"
+

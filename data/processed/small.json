@@ -6,6 +6,8 @@
     "n_boxes": 10,
     "scale_factor": 2.404356,
     "target_fill": 1.2,
+    "density_kg_m3": 500.0,
+    "max_payload_kg": 21700.0,
     "date": "2026-12-09"
   },
   "container": {
@@ -20,7 +22,7 @@
       "length": 260,
       "width": 183,
       "height": 72,
-      "weight": 3425.76,
+      "weight": 1712.8799999999999,
       "vertical_allowed": [
         false,
         false,
@@ -38,7 +40,7 @@
       "length": 260,
       "width": 183,
       "height": 72,
-      "weight": 3425.76,
+      "weight": 1712.8799999999999,
       "vertical_allowed": [
         false,
         false,
@@ -56,7 +58,7 @@
       "length": 260,
       "width": 183,
       "height": 72,
-      "weight": 3425.76,
+      "weight": 1712.8799999999999,
       "vertical_allowed": [
         false,
         false,
@@ -74,7 +76,7 @@
       "length": 260,
       "width": 183,
       "height": 72,
-      "weight": 3425.76,
+      "weight": 1712.8799999999999,
       "vertical_allowed": [
         false,
         false,
@@ -92,7 +94,7 @@
       "length": 264,
       "width": 103,
       "height": 60,
-      "weight": 1631.52,
+      "weight": 815.76,
       "vertical_allowed": [
         false,
         true,
@@ -110,7 +112,7 @@
       "length": 264,
       "width": 103,
       "height": 60,
-      "weight": 1631.52,
+      "weight": 815.76,
       "vertical_allowed": [
         false,
         true,
@@ -128,7 +130,7 @@
       "length": 221,
       "width": 195,
       "height": 132,
-      "weight": 5688.54,
+      "weight": 2844.27,
       "vertical_allowed": [
         true,
         true,
@@ -146,7 +148,7 @@
       "length": 221,
       "width": 195,
       "height": 132,
-      "weight": 5688.54,
+      "weight": 2844.27,
       "vertical_allowed": [
         true,
         true,
@@ -164,7 +166,7 @@
       "length": 221,
       "width": 195,
       "height": 132,
-      "weight": 5688.54,
+      "weight": 2844.27,
       "vertical_allowed": [
         true,
         true,
@@ -182,7 +184,7 @@
       "length": 221,
       "width": 195,
       "height": 132,
-      "weight": 5688.54,
+      "weight": 2844.27,
       "vertical_allowed": [
         true,
         true,

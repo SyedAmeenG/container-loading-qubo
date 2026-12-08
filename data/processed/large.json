@@ -6,6 +6,8 @@
     "n_boxes": 20,
     "scale_factor": 2.006443,
     "target_fill": 1.2,
+    "density_kg_m3": 500.0,
+    "max_payload_kg": 21700.0,
     "date": "2026-12-09"
   },
   "container": {
@@ -20,7 +22,7 @@
       "length": 217,
       "width": 152,
       "height": 60,
-      "weight": 1979.04,
+      "weight": 989.52,
       "vertical_allowed": [
         false,
         false,
@@ -38,7 +40,7 @@
       "length": 221,
       "width": 86,
       "height": 50,
-      "weight": 950.3,
+      "weight": 475.15000000000003,
       "vertical_allowed": [
         false,
         true,
@@ -56,7 +58,7 @@
       "length": 221,
       "width": 86,
       "height": 50,
-      "weight": 950.3,
+      "weight": 475.15000000000003,
       "vertical_allowed": [
         false,
         true,
@@ -74,7 +76,7 @@
       "length": 185,
       "width": 163,
       "height": 110,
-      "weight": 3317.05,
+      "weight": 1658.525,
       "vertical_allowed": [
         true,
         true,
@@ -92,7 +94,7 @@
       "length": 163,
       "width": 66,
       "height": 56,
-      "weight": 602.448,
+      "weight": 301.224,
       "vertical_allowed": [
         false,
         true,
@@ -110,7 +112,7 @@
       "length": 241,
       "width": 199,
       "height": 146,
-      "weight": 7002.014,
+      "weight": 3501.007,
       "vertical_allowed": [
         true,
         true,
@@ -128,7 +130,7 @@
       "length": 223,
       "width": 140,
       "height": 96,
-      "weight": 2997.12,
+      "weight": 1498.56,
       "vertical_allowed": [
         false,
         true,
@@ -146,7 +148,7 @@
       "length": 197,
       "width": 144,
       "height": 92,
-      "weight": 2609.856,
+      "weight": 1304.928,
       "vertical_allowed": [
         false,
         true,
@@ -164,7 +166,7 @@
       "length": 197,
       "width": 144,
       "height": 92,
-      "weight": 2609.856,
+      "weight": 1304.928,
       "vertical_allowed": [
         false,
         true,
@@ -182,7 +184,7 @@
       "length": 197,
       "width": 144,
       "height": 92,
-      "weight": 2609.856,
+      "weight": 1304.928,
       "vertical_allowed": [
         false,
         true,
@@ -200,7 +202,7 @@
       "length": 191,
       "width": 132,
       "height": 62,
-      "weight": 1563.144,
+      "weight": 781.572,
       "vertical_allowed": [
         false,
         false,
@@ -218,7 +220,7 @@
       "length": 171,
       "width": 169,
       "height": 60,
-      "weight": 1733.94,
+      "weight": 866.97,
       "vertical_allowed": [
         false,
         false,
@@ -236,7 +238,7 @@
       "length": 142,
       "width": 64,
       "height": 50,
-      "weight": 454.4,
+      "weight": 227.20000000000002,
       "vertical_allowed": [
         false,
         true,
@@ -254,7 +256,7 @@
       "length": 72,
       "width": 68,
       "height": 50,
-      "weight": 244.8,
+      "weight": 122.39999999999999,
       "vertical_allowed": [
         true,
         true,
@@ -272,7 +274,7 @@
       "length": 195,
       "width": 134,
       "height": 124,
-      "weight": 3240.12,
+      "weight": 1620.06,
       "vertical_allowed": [
         true,
         true,
@@ -290,7 +292,7 @@
       "length": 195,
       "width": 134,
       "height": 124,
-      "weight": 3240.12,
+      "weight": 1620.06,
       "vertical_allowed": [
         true,
         true,
@@ -308,7 +310,7 @@
       "length": 66,
       "width": 50,
       "height": 46,
-      "weight": 151.8,
+      "weight": 75.89999999999999,
       "vertical_allowed": [
         true,
         true,
@@ -326,7 +328,7 @@
       "length": 66,
       "width": 50,
       "height": 46,
-      "weight": 151.8,
+      "weight": 75.89999999999999,
       "vertical_allowed": [
         true,
         true,
@@ -344,7 +346,7 @@
       "length": 191,
       "width": 54,
       "height": 52,
-      "weight": 536.328,
+      "weight": 268.164,
       "vertical_allowed": [
         false,
         true,
@@ -362,7 +364,7 @@
       "length": 189,
       "width": 163,
       "height": 88,
-      "weight": 2711.016,
+      "weight": 1355.508,
       "vertical_allowed": [
         false,
         true,

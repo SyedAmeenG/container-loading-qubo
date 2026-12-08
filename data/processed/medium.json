@@ -6,6 +6,8 @@
     "n_boxes": 15,
     "scale_factor": 2.097312,
     "target_fill": 1.2,
+    "density_kg_m3": 500.0,
+    "max_payload_kg": 21700.0,
     "date": "2026-12-09"
   },
   "container": {
@@ -20,7 +22,7 @@
       "length": 227,
       "width": 159,
       "height": 63,
-      "weight": 2273.859,
+      "weight": 1136.9295,
       "vertical_allowed": [
         false,
         false,
@@ -38,7 +40,7 @@
       "length": 227,
       "width": 159,
       "height": 63,
-      "weight": 2273.859,
+      "weight": 1136.9295,
       "vertical_allowed": [
         false,
         false,
@@ -56,7 +58,7 @@
       "length": 227,
       "width": 159,
       "height": 63,
-      "weight": 2273.859,
+      "weight": 1136.9295,
       "vertical_allowed": [
         false,
         false,
@@ -74,7 +76,7 @@
       "length": 231,
       "width": 90,
       "height": 52,
-      "weight": 1081.08,
+      "weight": 540.54,
       "vertical_allowed": [
         false,
         true,
@@ -92,7 +94,7 @@
       "length": 193,
       "width": 170,
       "height": 115,
-      "weight": 3773.15,
+      "weight": 1886.5749999999998,
       "vertical_allowed": [
         true,
         true,
@@ -110,7 +112,7 @@
       "length": 170,
       "width": 69,
       "height": 59,
-      "weight": 692.07,
+      "weight": 346.03499999999997,
       "vertical_allowed": [
         false,
         true,
@@ -128,7 +130,7 @@
       "length": 170,
       "width": 69,
       "height": 59,
-      "weight": 692.07,
+      "weight": 346.03499999999997,
       "vertical_allowed": [
         false,
         true,
@@ -146,7 +148,7 @@
       "length": 252,
       "width": 208,
       "height": 153,
-      "weight": 8019.648,
+      "weight": 4009.824,
       "vertical_allowed": [
         true,
         true,
@@ -164,7 +166,7 @@
       "length": 233,
       "width": 147,
       "height": 101,
-      "weight": 3459.351,
+      "weight": 1729.6754999999998,
       "vertical_allowed": [
         false,
         true,
@@ -182,7 +184,7 @@
       "length": 233,
       "width": 147,
       "height": 101,
-      "weight": 3459.351,
+      "weight": 1729.6754999999998,
       "vertical_allowed": [
         false,
         true,
@@ -200,7 +202,7 @@
       "length": 233,
       "width": 147,
       "height": 101,
-      "weight": 3459.351,
+      "weight": 1729.6754999999998,
       "vertical_allowed": [
         false,
         true,
@@ -218,7 +220,7 @@
       "length": 206,
       "width": 151,
       "height": 96,
-      "weight": 2986.176,
+      "weight": 1493.088,
       "vertical_allowed": [
         false,
         true,
@@ -236,7 +238,7 @@
       "length": 199,
       "width": 138,
       "height": 65,
-      "weight": 1785.03,
+      "weight": 892.515,
       "vertical_allowed": [
         false,
         false,
@@ -254,7 +256,7 @@
       "length": 199,
       "width": 138,
       "height": 65,
-      "weight": 1785.03,
+      "weight": 892.515,
       "vertical_allowed": [
         false,
         false,
@@ -272,7 +274,7 @@
       "length": 199,
       "width": 138,
       "height": 65,
-      "weight": 1785.03,
+      "weight": 892.515,
       "vertical_allowed": [
         false,
         false,

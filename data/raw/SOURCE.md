@@ -3,6 +3,7 @@
 - **Download date:** 2026-12-08
 - **Citation:** M.S.W. Ratcliff and E.E. Bischoff, "Allowing for weight considerations in container loading", OR Spektrum 20 (1998) 65-71; data from J.E. Beasley's OR-Library.
 - **OR-Library page:** http://people.brunel.ac.uk/~mastjjb/jeb/orlib/conloadinfo.html
+- **Integrity checksums (SHA-256):** [CHECKSUMS.txt](CHECKSUMS.txt)
 
 ## Files
 

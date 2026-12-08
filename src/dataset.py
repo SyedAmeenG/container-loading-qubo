@@ -13,6 +13,9 @@ import numpy as np
 from src.model import Container, Package
 
 
+DEFAULT_DENSITY_KG_M3 = 500.0
+
+
 @dataclass(frozen=True)
 class BoxType:
     """Single box-type specification parsed from an OR-Library wtpack problem."""
@@ -25,6 +28,9 @@ class BoxType:
     count: int
     weight: float
     load_bearing: tuple[float, float, float]
+
+
+DEFAULT_DENSITY_KG_M3 = 500.0
 
 
 @dataclass(frozen=True)
@@ -235,12 +241,17 @@ def _package_fits_container(pkg: Package, container: Container) -> bool:
     )
 
 
-def _scale_single_package(pkg: Package, scale_factor: float) -> Package:
+def _scale_single_package(
+    pkg: Package,
+    scale_factor: float,
+    density_kg_m3: float = DEFAULT_DENSITY_KG_M3,
+) -> Package:
     """Scale a single Package by scale_factor, rounding dims to integer cm and recomputing weight."""
     new_l = max(1, int(round(pkg.length * scale_factor)))
     new_w = max(1, int(round(pkg.width * scale_factor)))
     new_h = max(1, int(round(pkg.height * scale_factor)))
-    new_weight = (new_l * new_w * new_h) / 1000.0
+    volume_m3 = (new_l * new_w * new_h) / 1_000_000.0
+    new_weight = volume_m3 * density_kg_m3
     return Package(
         id=pkg.id,
         length=new_l,
@@ -269,6 +280,7 @@ def scale_instance(
     packages: list[Package],
     container: Container,
     target_fill: float,
+    density_kg_m3: float = DEFAULT_DENSITY_KG_M3,
 ) -> tuple[list[Package], float]:
     """Scale all package dimensions by a single common factor s to target fill ratio.
 
@@ -276,7 +288,7 @@ def scale_instance(
         1. Compute s so sum(scaled volumes) ~ target_fill * container.volume.
         2. Check that every scaled box fits inside container in >= 1 allowed orientation;
            if not, reduce s until every box fits and print a notice.
-        3. Round dimensions to integer cm and recompute weights via volume_cm3 / 1000.
+        3. Round dimensions to integer cm and recompute weights via volume_m3 * density_kg_m3.
     """
     if not packages:
         return [], 1.0
@@ -291,14 +303,14 @@ def scale_instance(
     s = min(s_init, s_max_continuous)
     reduced = s < s_init
 
-    scaled = [_scale_single_package(pkg, s) for pkg in packages]
+    scaled = [_scale_single_package(pkg, s, density_kg_m3=density_kg_m3) for pkg in packages]
     # Guard against integer rounding pushing a boundary dimension 1 cm past container wall.
     while not all(_package_fits_container(pkg, container) for pkg in scaled):
         reduced = True
         s *= 0.999
         if s <= 0:
             raise ValueError("Unable to find positive scale factor fitting all packages.")
-        scaled = [_scale_single_package(pkg, s) for pkg in packages]
+        scaled = [_scale_single_package(pkg, s, density_kg_m3=density_kg_m3) for pkg in packages]
 
     if reduced:
         print(

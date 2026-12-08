@@ -1,9 +1,13 @@
-"""Download OR-Library 3D container-loading benchmark files (wtpack1..wtpack7)."""
+"""Download OR-Library 3D container-loading benchmark files (wtpack1..wtpack7).
+
+Raw files are write-once: existing wtpack*.txt files are never overwritten.
+"""
 
 from __future__ import annotations
 
 import argparse
 from datetime import datetime
+import hashlib
 from pathlib import Path
 import re
 import sys
@@ -82,7 +86,10 @@ def download_file(
     dest_path: Path,
     timeout: float = 30.0,
 ) -> tuple[bool, str | None, str]:
-    """Attempt to download and validate a single wtpack file."""
+    """Attempt to download and validate a single wtpack file without overwriting existing files."""
+    if dest_path.exists():
+        raise FileExistsError(f"Refusing to overwrite existing raw file: {dest_path}")
+
     errors: list[str] = []
     headers = {"User-Agent": "container-opt-poc/0.1"}
 
@@ -97,7 +104,9 @@ def download_file(
             if not ok:
                 errors.append(f"{url} -> rejected ({reason})")
                 continue
-            dest_path.write_text(text, encoding="utf-8", newline="\n")
+            # Exclusive create mode ('x') guarantees an existing file can never be overwritten.
+            with dest_path.open("x", encoding="utf-8", newline="\n") as fh:
+                fh.write(text)
             used_url = resp.url or url
             return True, used_url, f"saved ({len(text.splitlines())} lines)"
         except requests.RequestException as exc:
@@ -106,18 +115,40 @@ def download_file(
     return False, None, "; ".join(errors)
 
 
+def sha256_file(path: Path) -> str:
+    """Return lowercase SHA-256 hex digest of a file."""
+    digest = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(65536), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def write_checksums(raw_dir: Path) -> Path:
+    """Write SHA-256 checksums of available wtpack*.txt files to data/raw/CHECKSUMS.txt."""
+    checksum_path = raw_dir / "CHECKSUMS.txt"
+    lines: list[str] = []
+    for stem in FILES:
+        fpath = raw_dir / f"{stem}.txt"
+        if fpath.exists():
+            lines.append(f"{sha256_file(fpath)}  {fpath.name}")
+    checksum_path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    return checksum_path
+
+
 def write_source_md(
     source_path: Path,
     records: Iterable[tuple[str, str, str]],
     download_date: str,
 ) -> None:
-    """Write data/raw/SOURCE.md with URLs used, download date, and citation."""
+    """Write data/raw/SOURCE.md with URLs used, download date, citation, and checksums link."""
     lines = [
         "# Raw Data Source",
         "",
         f"- **Download date:** {download_date}",
         f"- **Citation:** {CITATION}",
         f"- **OR-Library page:** {MANUAL_URL}",
+        "- **Integrity checksums (SHA-256):** [CHECKSUMS.txt](CHECKSUMS.txt)",
         "",
         "## Files",
         "",
@@ -133,18 +164,13 @@ def write_source_md(
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Download wtpack1..wtpack7 from J.E. Beasley's OR-Library."
-    )
-    parser.add_argument(
-        "--force",
-        action="store_true",
-        help="Re-download files even if they already exist in data/raw/.",
+        description="Download missing wtpack1..wtpack7 files from J.E. Beasley's OR-Library."
     )
     return parser.parse_args(argv)
 
 
 def main(argv: list[str] | None = None) -> int:
-    args = parse_args(argv)
+    parse_args(argv)
     repo_root = Path(__file__).resolve().parent.parent
     raw_dir = repo_root / "data" / "raw"
     raw_dir.mkdir(parents=True, exist_ok=True)
@@ -155,9 +181,15 @@ def main(argv: list[str] | None = None) -> int:
     for stem in FILES:
         filename = f"{stem}.txt"
         dest_path = raw_dir / filename
-        if dest_path.exists() and not args.force:
-            results.append((filename, "SKIPPED", "", "already exists (use --force to overwrite)"))
-            source_records.append((filename, "skipped (already existed)", "previously downloaded"))
+        if dest_path.exists():
+            results.append((filename, "SKIPPED", "", "already exists (never overwritten)"))
+            source_records.append(
+                (
+                    filename,
+                    "present (existing)",
+                    f"https://people.brunel.ac.uk/~mastjjb/jeb/orlib/files/{filename}",
+                )
+            )
             continue
 
         ok, used_url, detail = download_file(stem, dest_path)
@@ -169,7 +201,10 @@ def main(argv: list[str] | None = None) -> int:
             source_records.append((filename, "failed", ""))
 
     today = datetime.now().strftime("%Y-%m-%d")
-    write_source_md(raw_dir / "SOURCE.md", source_records, today)
+    if any(r[1] == "OK" for r in results) or not (raw_dir / "SOURCE.md").exists():
+        write_source_md(raw_dir / "SOURCE.md", source_records, today)
+    if not (raw_dir / "CHECKSUMS.txt").exists():
+        write_checksums(raw_dir)
 
     print("\n=== OR-Library Download Summary ===")
     succeeded = [r for r in results if r[1] in ("OK", "SKIPPED")]
@@ -187,7 +222,8 @@ def main(argv: list[str] | None = None) -> int:
         f"{sum(1 for r in results if r[1] == 'SKIPPED')} skipped, "
         f"{len(failed)} failed)."
     )
-    print(f"Source metadata written to: {raw_dir / 'SOURCE.md'}")
+    print(f"Source metadata: {raw_dir / 'SOURCE.md'}")
+    print(f"Checksums:       {raw_dir / 'CHECKSUMS.txt'}")
 
     if failed:
         print("\nManual download instructions for failed files:")

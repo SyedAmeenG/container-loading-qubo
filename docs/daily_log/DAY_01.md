@@ -62,3 +62,16 @@ Set up the Day 1 foundation: data models (`src/model.py`), OR-Library parser, sa
 ## In my own words (to be written by me, not the assistant)
 
 To be written by me
+
+## Fix-up
+
+- **What Part A verification found:**
+  - **Wrong processed density (A4):** `scale_instance` originally used the raw OR-Library `1,000 kg/m³` density (`volume_cm3 / 1000`), causing total weights around `39,700 kg` and making payload bind at `65.49%` before geometric volume.
+  - **Missing weight stress case (A5):** `data/processed/large_weight_stress.json` (`12,000 kg` payload limit) did not exist.
+  - **Raw file overwrite risk (A7):** `scripts/download_data.py` had a `--force` flag capable of overwriting `data/raw/wtpack*.txt` and lacked SHA-256 checksums.
+  - **Documentation gaps (A8):** `docs/decisions.md` did not state the `500 kg/m³` / cube-out rationale (`~655 kg/m³` break-even), and `docs/references.md` was missing.
+- **What was changed:**
+  - Added `density_kg_m3: float = 500.0` to `scale_instance` in `src/dataset.py` and recorded `density_kg_m3` and `max_payload_kg` in processed JSON provenance; verified box IDs and integer dimensions in `small.json`, `medium.json`, and `large.json` remained identical.
+  - Updated `scripts/build_datasets.py` to regenerate `small`, `medium`, `large` at `500 kg/m³` and generate `data/processed/large_weight_stress.json` (`max_payload_kg=12000.0`).
+  - Removed `--force` from `scripts/download_data.py`, added an existence guard + exclusive file creation (`"x"`), wrote `data/raw/CHECKSUMS.txt`, and linked it in `data/raw/SOURCE.md`.
+  - Updated `docs/decisions.md`, created `docs/references.md`, and added tests in `tests/test_dataset.py` for the `500 kg/m³` rule, `large_weight_stress.json`, and `CHECKSUMS.txt`.
