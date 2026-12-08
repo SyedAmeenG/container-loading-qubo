@@ -35,4 +35,4 @@ htmlcov/
 .ruff_cache/
 
 # Project-specific outputs
-experiments/figures/*.html
+
