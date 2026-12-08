@@ -1,0 +1,199 @@
+{
+  "provenance": {
+    "source_file": "data/raw/wtpack1.txt",
+    "problem_index": 0,
+    "sample_seed": 42,
+    "n_boxes": 10,
+    "scale_factor": 2.404356,
+    "target_fill": 1.2,
+    "date": "2026-12-09"
+  },
+  "container": {
+    "length": 590,
+    "width": 235,
+    "height": 239,
+    "max_weight": 21700.0
+  },
+  "packages": [
+    {
+      "id": "T1-04",
+      "length": 260,
+      "width": 183,
+      "height": 72,
+      "weight": 3425.76,
+      "vertical_allowed": [
+        false,
+        false,
+        true
+      ],
+      "load_bearing": [
+        0.0767,
+        0.15648,
+        0.03365
+      ],
+      "source": "wtpack1.txt#p0:T1"
+    },
+    {
+      "id": "T1-11",
+      "length": 260,
+      "width": 183,
+      "height": 72,
+      "weight": 3425.76,
+      "vertical_allowed": [
+        false,
+        false,
+        true
+      ],
+      "load_bearing": [
+        0.0767,
+        0.15648,
+        0.03365
+      ],
+      "source": "wtpack1.txt#p0:T1"
+    },
+    {
+      "id": "T1-12",
+      "length": 260,
+      "width": 183,
+      "height": 72,
+      "weight": 3425.76,
+      "vertical_allowed": [
+        false,
+        false,
+        true
+      ],
+      "load_bearing": [
+        0.0767,
+        0.15648,
+        0.03365
+      ],
+      "source": "wtpack1.txt#p0:T1"
+    },
+    {
+      "id": "T1-23",
+      "length": 260,
+      "width": 183,
+      "height": 72,
+      "weight": 3425.76,
+      "vertical_allowed": [
+        false,
+        false,
+        true
+      ],
+      "load_bearing": [
+        0.0767,
+        0.15648,
+        0.03365
+      ],
+      "source": "wtpack1.txt#p0:T1"
+    },
+    {
+      "id": "T2-07",
+      "length": 264,
+      "width": 103,
+      "height": 60,
+      "weight": 1631.52,
+      "vertical_allowed": [
+        false,
+        true,
+        true
+      ],
+      "load_bearing": [
+        0.06576,
+        0.08464,
+        0.06213
+      ],
+      "source": "wtpack1.txt#p0:T2"
+    },
+    {
+      "id": "T2-26",
+      "length": 264,
+      "width": 103,
+      "height": 60,
+      "weight": 1631.52,
+      "vertical_allowed": [
+        false,
+        true,
+        true
+      ],
+      "load_bearing": [
+        0.06576,
+        0.08464,
+        0.06213
+      ],
+      "source": "wtpack1.txt#p0:T2"
+    },
+    {
+      "id": "T3-04",
+      "length": 221,
+      "width": 195,
+      "height": 132,
+      "weight": 5688.54,
+      "vertical_allowed": [
+        true,
+        true,
+        true
+      ],
+      "load_bearing": [
+        0.16416,
+        0.11937,
+        0.02165
+      ],
+      "source": "wtpack1.txt#p0:T3"
+    },
+    {
+      "id": "T3-20",
+      "length": 221,
+      "width": 195,
+      "height": 132,
+      "weight": 5688.54,
+      "vertical_allowed": [
+        true,
+        true,
+        true
+      ],
+      "load_bearing": [
+        0.16416,
+        0.11937,
+        0.02165
+      ],
+      "source": "wtpack1.txt#p0:T3"
+    },
+    {
+      "id": "T3-26",
+      "length": 221,
+      "width": 195,
+      "height": 132,
+      "weight": 5688.54,
+      "vertical_allowed": [
+        true,
+        true,
+        true
+      ],
+      "load_bearing": [
+        0.16416,
+        0.11937,
+        0.02165
+      ],
+      "source": "wtpack1.txt#p0:T3"
+    },
+    {
+      "id": "T3-34",
+      "length": 221,
+      "width": 195,
+      "height": 132,
+      "weight": 5688.54,
+      "vertical_allowed": [
+        true,
+        true,
+        true
+      ],
+      "load_bearing": [
+        0.16416,
+        0.11937,
+        0.02165
+      ],
+      "source": "wtpack1.txt#p0:T3"
+    }
+  ]
+}

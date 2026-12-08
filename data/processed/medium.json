@@ -1,0 +1,289 @@
+{
+  "provenance": {
+    "source_file": "data/raw/wtpack3.txt",
+    "problem_index": 0,
+    "sample_seed": 42,
+    "n_boxes": 15,
+    "scale_factor": 2.097312,
+    "target_fill": 1.2,
+    "date": "2026-12-09"
+  },
+  "container": {
+    "length": 590,
+    "width": 235,
+    "height": 239,
+    "max_weight": 21700.0
+  },
+  "packages": [
+    {
+      "id": "T1-03",
+      "length": 227,
+      "width": 159,
+      "height": 63,
+      "weight": 2273.859,
+      "vertical_allowed": [
+        false,
+        false,
+        true
+      ],
+      "load_bearing": [
+        0.07659,
+        0.1859,
+        0.34664
+      ],
+      "source": "wtpack3.txt#p0:T1"
+    },
+    {
+      "id": "T1-09",
+      "length": 227,
+      "width": 159,
+      "height": 63,
+      "weight": 2273.859,
+      "vertical_allowed": [
+        false,
+        false,
+        true
+      ],
+      "load_bearing": [
+        0.07659,
+        0.1859,
+        0.34664
+      ],
+      "source": "wtpack3.txt#p0:T1"
+    },
+    {
+      "id": "T1-18",
+      "length": 227,
+      "width": 159,
+      "height": 63,
+      "weight": 2273.859,
+      "vertical_allowed": [
+        false,
+        false,
+        true
+      ],
+      "load_bearing": [
+        0.07659,
+        0.1859,
+        0.34664
+      ],
+      "source": "wtpack3.txt#p0:T1"
+    },
+    {
+      "id": "T2-07",
+      "length": 231,
+      "width": 90,
+      "height": 52,
+      "weight": 1081.08,
+      "vertical_allowed": [
+        false,
+        true,
+        true
+      ],
+      "load_bearing": [
+        0.01877,
+        0.02889,
+        0.24523
+      ],
+      "source": "wtpack3.txt#p0:T2"
+    },
+    {
+      "id": "T3-06",
+      "length": 193,
+      "width": 170,
+      "height": 115,
+      "weight": 3773.15,
+      "vertical_allowed": [
+        true,
+        true,
+        true
+      ],
+      "load_bearing": [
+        0.35586,
+        0.32987,
+        0.10004
+      ],
+      "source": "wtpack3.txt#p0:T3"
+    },
+    {
+      "id": "T4-05",
+      "length": 170,
+      "width": 69,
+      "height": 59,
+      "weight": 692.07,
+      "vertical_allowed": [
+        false,
+        true,
+        true
+      ],
+      "load_bearing": [
+        0.20411,
+        0.04389,
+        0.08577
+      ],
+      "source": "wtpack3.txt#p0:T4"
+    },
+    {
+      "id": "T4-07",
+      "length": 170,
+      "width": 69,
+      "height": 59,
+      "weight": 692.07,
+      "vertical_allowed": [
+        false,
+        true,
+        true
+      ],
+      "load_bearing": [
+        0.20411,
+        0.04389,
+        0.08577
+      ],
+      "source": "wtpack3.txt#p0:T4"
+    },
+    {
+      "id": "T5-05",
+      "length": 252,
+      "width": 208,
+      "height": 153,
+      "weight": 8019.648,
+      "vertical_allowed": [
+        true,
+        true,
+        true
+      ],
+      "load_bearing": [
+        0.1104,
+        0.08104,
+        0.21412
+      ],
+      "source": "wtpack3.txt#p0:T5"
+    },
+    {
+      "id": "T6-04",
+      "length": 233,
+      "width": 147,
+      "height": 101,
+      "weight": 3459.351,
+      "vertical_allowed": [
+        false,
+        true,
+        true
+      ],
+      "load_bearing": [
+        0.1557,
+        0.02824,
+        0.16575
+      ],
+      "source": "wtpack3.txt#p0:T6"
+    },
+    {
+      "id": "T6-07",
+      "length": 233,
+      "width": 147,
+      "height": 101,
+      "weight": 3459.351,
+      "vertical_allowed": [
+        false,
+        true,
+        true
+      ],
+      "load_bearing": [
+        0.1557,
+        0.02824,
+        0.16575
+      ],
+      "source": "wtpack3.txt#p0:T6"
+    },
+    {
+      "id": "T6-09",
+      "length": 233,
+      "width": 147,
+      "height": 101,
+      "weight": 3459.351,
+      "vertical_allowed": [
+        false,
+        true,
+        true
+      ],
+      "load_bearing": [
+        0.1557,
+        0.02824,
+        0.16575
+      ],
+      "source": "wtpack3.txt#p0:T6"
+    },
+    {
+      "id": "T7-02",
+      "length": 206,
+      "width": 151,
+      "height": 96,
+      "weight": 2986.176,
+      "vertical_allowed": [
+        false,
+        true,
+        true
+      ],
+      "load_bearing": [
+        0.11365,
+        0.26897,
+        0.13148
+      ],
+      "source": "wtpack3.txt#p0:T7"
+    },
+    {
+      "id": "T8-03",
+      "length": 199,
+      "width": 138,
+      "height": 65,
+      "weight": 1785.03,
+      "vertical_allowed": [
+        false,
+        false,
+        true
+      ],
+      "load_bearing": [
+        0.17733,
+        0.00902,
+        0.33191
+      ],
+      "source": "wtpack3.txt#p0:T8"
+    },
+    {
+      "id": "T8-07",
+      "length": 199,
+      "width": 138,
+      "height": 65,
+      "weight": 1785.03,
+      "vertical_allowed": [
+        false,
+        false,
+        true
+      ],
+      "load_bearing": [
+        0.17733,
+        0.00902,
+        0.33191
+      ],
+      "source": "wtpack3.txt#p0:T8"
+    },
+    {
+      "id": "T8-09",
+      "length": 199,
+      "width": 138,
+      "height": 65,
+      "weight": 1785.03,
+      "vertical_allowed": [
+        false,
+        false,
+        true
+      ],
+      "load_bearing": [
+        0.17733,
+        0.00902,
+        0.33191
+      ],
+      "source": "wtpack3.txt#p0:T8"
+    }
+  ]
+}
