@@ -84,3 +84,30 @@
 ## In my own words (to be written by me, not the assistant)
 
 To be written by me
+
+## Follow-up
+
+- **Changes:** Added `min_support = 0.75` as the primary baseline setting in `scripts/run_baseline.py` (retaining `0.0` rows in `baseline_results.csv` with a `min_support` column and saving `0.0` figures with `_nosupport` suffix), added `test_min_support_075_enforced_for_every_box`, updated `docs/decisions.md`, and enhanced `src/viz.py` with per-box support ratio in hover text, thick red outlines + `(!)` labels + `unsupported (<75%)` legend entry for boxes below 75% support, and luminance-matched dark/white box labels.
+
+| Instance | `min_support` | Method | Sort rule | Packed | Util % | UB % | Gap % | Weight (kg) | Support mean / min | Min runtime (s) |
+| --- | ---: | --- | --- | ---: | ---: | ---: | ---: | ---: | --- | ---: |
+| `small` | 0.75 | `ep_volume` | `volume` | 5/10 | 61.35 | 100.00 | 38.65 | 10164.3 | 1.000 / 1.000 | 0.00091 |
+| `small` | 0.75 | `ep_linf` | `linf` | 5/10 | 61.35 | 100.00 | 38.65 | 10164.3 | 1.000 / 1.000 | 0.00118 |
+| `small` | 0.75 | `ep_l1` | `l1` | 5/10 | 61.35 | 100.00 | 38.65 | 10164.3 | 1.000 / 1.000 | 0.00123 |
+| `small` | 0.75 | `ep_l2` | `l2` | 6/10 | 51.20 | 100.00 | 48.80 | 8483.0 | 0.995 / 0.970 | 0.00146 |
+| `small` | 0.75 | `meta` | `best:volume` | 5/10 | **61.35** | 100.00 | 38.65 | 10164.3 | 1.000 / 1.000 | 0.00440 |
+| `medium` | 0.75 | `ep_volume` | `volume` | 6/15 | 53.47 | 100.00 | 46.53 | 8858.7 | 1.000 / 1.000 | 0.00158 |
+| `medium` | 0.75 | `ep_linf` | `linf` | 8/15 | 69.82 | 100.00 | 30.18 | 11568.4 | 0.985 / 0.881 | 0.00228 |
+| `medium` | 0.75 | `ep_l1` | `l1` | 8/15 | 69.82 | 100.00 | 30.18 | 11568.4 | 0.985 / 0.881 | 0.00222 |
+| `medium` | 0.75 | `ep_l2` | `l2` | 8/15 | 69.82 | 100.00 | 30.18 | 11568.4 | 0.985 / 0.881 | 0.00261 |
+| `medium` | 0.75 | `meta` | `best:linf` | 8/15 | **69.82** | 100.00 | 30.18 | 11568.4 | 0.985 / 0.881 | 0.01454 |
+| `large` | 0.75 | `ep_volume` | `volume` | 13/20 | 71.08 | 100.00 | 28.92 | 11776.2 | 0.997 / 0.962 | 0.00628 |
+| `large` | 0.75 | `ep_linf` | `linf` | 12/20 | 58.12 | 100.00 | 41.88 | 9630.5 | 0.994 / 0.929 | 0.00584 |
+| `large` | 0.75 | `ep_l1` | `l1` | 13/20 | 70.34 | 100.00 | 29.66 | 11654.7 | 0.978 / 0.853 | 0.00600 |
+| `large` | 0.75 | `ep_l2` | `l2` | 13/20 | 70.34 | 100.00 | 29.66 | 11654.7 | 0.978 / 0.853 | 0.00591 |
+| `large` | 0.75 | `meta` | `best:volume` | 13/20 | **71.08** | 100.00 | 28.92 | 11776.2 | 0.997 / 0.962 | 0.02330 |
+| `large_weight_stress` | 0.75 | `ep_volume` | `volume` | 13/20 | 71.08 | 72.43 | 1.35 | 11776.2 | 0.997 / 0.962 | 0.00610 |
+| `large_weight_stress` | 0.75 | `ep_linf` | `linf` | 12/20 | 58.12 | 72.43 | 14.30 | 9630.5 | 0.994 / 0.929 | 0.00643 |
+| `large_weight_stress` | 0.75 | `ep_l1` | `l1` | 13/20 | 70.34 | 72.43 | 2.08 | 11654.7 | 0.978 / 0.853 | 0.00686 |
+| `large_weight_stress` | 0.75 | `ep_l2` | `l2` | 13/20 | 70.34 | 72.43 | 2.08 | 11654.7 | 0.978 / 0.853 | 0.00645 |
+| `large_weight_stress` | 0.75 | `meta` | `best:volume` | 13/20 | **71.08** | 72.43 | 1.35 | 11776.2 | 0.997 / 0.962 | 0.02570 |

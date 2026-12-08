@@ -39,6 +39,14 @@ def _resolve_instance_paths(patterns: list[str]) -> list[Path]:
     return paths
 
 
+def _figure_path(figures_dir: Path, instance_name: str, min_support: float) -> Path:
+    if abs(min_support - 0.75) < 1e-9:
+        return figures_dir / f"baseline_{instance_name}.html"
+    if abs(min_support - 0.0) < 1e-9:
+        return figures_dir / f"baseline_{instance_name}_nosupport.html"
+    return figures_dir / f"baseline_{instance_name}_sup{min_support:.2f}.html"
+
+
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Run deterministic Extreme-Point baseline across processed instances."
@@ -56,10 +64,17 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Sort rules to evaluate.",
     )
     parser.add_argument(
+        "--min-support",
+        nargs="+",
+        type=float,
+        default=[0.75, 0.0],
+        help="Minimum base-support ratios to evaluate (0.75 is primary; 0.0 saved as _nosupport).",
+    )
+    parser.add_argument(
         "--repeats",
         type=int,
         default=5,
-        help="Number of timing repeats per (instance, rule) to verify determinism.",
+        help="Number of timing repeats per (instance, min_support, rule) to verify determinism.",
     )
     return parser.parse_args(argv)
 
@@ -71,6 +86,7 @@ def main(argv: list[str] | None = None) -> int:
 
     instance_paths = _resolve_instance_paths(args.instances)
     rules = tuple(args.rules)
+    support_settings = list(args.min_support)
     py_version = platform.python_version()
     timestamp = datetime.now().isoformat(timespec="seconds")
 
@@ -81,79 +97,93 @@ def main(argv: list[str] | None = None) -> int:
 
     rows: list[dict[str, object]] = []
 
-    for inst_path in instance_paths:
-        instance_name = inst_path.stem
-        container, packages, _ = load_instance_json(inst_path)
+    for min_support in support_settings:
+        for inst_path in instance_paths:
+            instance_name = inst_path.stem
+            container, packages, _ = load_instance_json(inst_path)
 
-        rule_solutions = {}
-        for rule in rules:
-            runtimes: list[float] = []
-            first_solution = None
+            for rule in rules:
+                runtimes: list[float] = []
+                first_solution = None
+                for rep in range(args.repeats):
+                    sol = pack_extreme_point(
+                        container, packages, sort_rule=rule, min_support=min_support
+                    )
+                    report = check_solution(sol, packages)
+                    if not report.is_feasible:
+                        raise RuntimeError(
+                            f"INFEASIBLE solution for {instance_name} "
+                            f"(min_support={min_support}, {rule}, repeat {rep}): {report}"
+                        )
+                    if first_solution is None:
+                        first_solution = sol
+                    elif sol.placements != first_solution.placements:
+                        raise AssertionError(
+                            f"Non-deterministic placements for {instance_name} "
+                            f"(min_support={min_support}, {rule}, repeat {rep})"
+                        )
+                    runtimes.append(float(sol.metadata["runtime_s"]))
+
+                assert first_solution is not None
+                row: dict[str, object] = {
+                    "instance": instance_name,
+                    "min_support": float(min_support),
+                }
+                row.update(summarise(first_solution, packages))
+                row["runtime_mean_s"] = statistics.mean(runtimes)
+                row["runtime_min_s"] = min(runtimes)
+                row["repeats"] = args.repeats
+                row["python_version"] = py_version
+                row["timestamp"] = timestamp
+                rows.append(row)
+
+            # Meta-baseline across all configured rules for this (instance, min_support)
+            meta_runtimes: list[float] = []
+            first_best = None
             for rep in range(args.repeats):
-                sol = pack_extreme_point(container, packages, sort_rule=rule, min_support=0.0)
-                report = check_solution(sol, packages)
+                best_sol, all_sols = pack_meta_baseline(
+                    container, packages, rules=rules, min_support=min_support
+                )
+                report = check_solution(best_sol, packages)
                 if not report.is_feasible:
                     raise RuntimeError(
-                        f"INFEASIBLE solution for {instance_name} ({rule}, repeat {rep}): {report}"
+                        f"INFEASIBLE meta solution for {instance_name} "
+                        f"(min_support={min_support}, repeat {rep}): {report}"
                     )
-                if first_solution is None:
-                    first_solution = sol
-                elif sol.placements != first_solution.placements:
+                if first_best is None:
+                    first_best = best_sol
+                elif best_sol.placements != first_best.placements:
                     raise AssertionError(
-                        f"Non-deterministic placements for {instance_name} ({rule}, repeat {rep})"
+                        f"Non-deterministic meta placements for {instance_name} "
+                        f"(min_support={min_support}, repeat {rep})"
                     )
-                runtimes.append(float(sol.metadata["runtime_s"]))
+                meta_runtimes.append(sum(float(s.metadata["runtime_s"]) for s in all_sols))
 
-            assert first_solution is not None
-            rule_solutions[rule] = first_solution
-            row = {"instance": instance_name}
-            row.update(summarise(first_solution, packages))
-            row["runtime_mean_s"] = statistics.mean(runtimes)
-            row["runtime_min_s"] = min(runtimes)
-            row["repeats"] = args.repeats
-            row["python_version"] = py_version
-            row["timestamp"] = timestamp
-            rows.append(row)
+            assert first_best is not None
+            meta_row: dict[str, object] = {
+                "instance": instance_name,
+                "min_support": float(min_support),
+            }
+            meta_summary = summarise(first_best, packages)
+            meta_summary["method"] = "meta"
+            meta_summary["sort_rule"] = f"best:{first_best.metadata['sort_rule']}"
+            meta_summary["runtime_s"] = statistics.mean(meta_runtimes)
+            meta_row.update(meta_summary)
+            meta_row["runtime_mean_s"] = statistics.mean(meta_runtimes)
+            meta_row["runtime_min_s"] = min(meta_runtimes)
+            meta_row["repeats"] = args.repeats
+            meta_row["python_version"] = py_version
+            meta_row["timestamp"] = timestamp
+            rows.append(meta_row)
 
-        # Meta-baseline across all configured rules
-        meta_runtimes: list[float] = []
-        first_best = None
-        for rep in range(args.repeats):
-            best_sol, all_sols = pack_meta_baseline(container, packages, rules=rules)
-            report = check_solution(best_sol, packages)
-            if not report.is_feasible:
-                raise RuntimeError(
-                    f"INFEASIBLE meta solution for {instance_name} (repeat {rep}): {report}"
-                )
-            if first_best is None:
-                first_best = best_sol
-            elif best_sol.placements != first_best.placements:
-                raise AssertionError(
-                    f"Non-deterministic meta placements for {instance_name} (repeat {rep})"
-                )
-            meta_runtimes.append(sum(float(s.metadata["runtime_s"]) for s in all_sols))
-
-        assert first_best is not None
-        meta_row = {"instance": instance_name}
-        meta_summary = summarise(first_best, packages)
-        meta_summary["method"] = "meta"
-        meta_summary["sort_rule"] = f"best:{first_best.metadata['sort_rule']}"
-        meta_summary["runtime_s"] = statistics.mean(meta_runtimes)
-        meta_row.update(meta_summary)
-        meta_row["runtime_mean_s"] = statistics.mean(meta_runtimes)
-        meta_row["runtime_min_s"] = min(meta_runtimes)
-        meta_row["repeats"] = args.repeats
-        meta_row["python_version"] = py_version
-        meta_row["timestamp"] = timestamp
-        rows.append(meta_row)
-
-        fig_path = figures_dir / f"baseline_{instance_name}.html"
-        plot_packing(
-            first_best,
-            packages,
-            title=f"EP Baseline ({instance_name}, best={first_best.metadata['sort_rule']})",
-            out_html=fig_path,
-        )
+            fig_path = _figure_path(figures_dir, instance_name, min_support)
+            sup_label = "primary, min_support=0.75" if abs(min_support - 0.75) < 1e-9 else f"min_support={min_support:.2f}"
+            plot_packing(
+                first_best,
+                packages,
+                title=f"EP Baseline ({instance_name}, {sup_label}, best={first_best.metadata['sort_rule']})",
+                out_html=fig_path,
+            )
 
     df = pd.DataFrame(rows)
     csv_path = results_dir / "baseline_results.csv"
@@ -161,6 +191,7 @@ def main(argv: list[str] | None = None) -> int:
 
     display_cols = [
         "instance",
+        "min_support",
         "method",
         "sort_rule",
         "n_packed",
@@ -176,6 +207,7 @@ def main(argv: list[str] | None = None) -> int:
         "is_feasible",
     ]
     printable = df[display_cols].copy()
+    printable["min_support"] = printable["min_support"].map(lambda v: f"{v:.2f}")
     for col in ("utilisation_pct", "upper_bound_pct", "gap_pct"):
         printable[col] = printable[col].map(lambda v: f"{v:.2f}")
     printable["total_weight_kg"] = printable["total_weight_kg"].map(lambda v: f"{v:.1f}")

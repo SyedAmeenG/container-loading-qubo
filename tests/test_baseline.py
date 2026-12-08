@@ -117,3 +117,18 @@ def test_meta_baseline_selects_best_rule() -> None:
     best_vol = sum(pl.volume for pl in best.placements)
     for sol in all_sols:
         assert best_vol >= sum(pl.volume for pl in sol.placements)
+
+
+@pytest.mark.parametrize("instance_name", INSTANCES)
+@pytest.mark.parametrize("rule", RULES)
+def test_min_support_075_enforced_for_every_box(instance_name: str, rule: str) -> None:
+    from src.baseline import placement_support_ratio
+
+    container, packages, _ = load_instance_json(PROCESSED_DIR / f"{instance_name}.json")
+    sol = pack_extreme_point(container, packages, sort_rule=rule, min_support=0.75)
+    rep = check_solution(sol, packages)
+    assert rep.is_feasible is True
+    for idx, pl in enumerate(sol.placements):
+        ratio = placement_support_ratio(pl, sol.placements[:idx] + sol.placements[idx + 1 :])
+        assert ratio + 1e-9 >= 0.75
+

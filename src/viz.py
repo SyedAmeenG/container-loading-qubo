@@ -6,6 +6,7 @@ from pathlib import Path
 
 import plotly.graph_objects as go
 
+from src.baseline import placement_support_ratio
 from src.metrics import summarise
 from src.model import Package, PackingSolution, Placement
 
@@ -31,10 +32,21 @@ TYPE_PALETTE = [
 _CUBOID_I = [0, 0, 4, 4, 0, 0, 3, 3, 0, 0, 1, 1]
 _CUBOID_J = [1, 2, 6, 7, 4, 5, 2, 6, 3, 7, 5, 6]
 _CUBOID_K = [2, 3, 5, 6, 5, 1, 6, 7, 7, 4, 6, 2]
+_UNSUPPORTED_THRESHOLD = 0.75
 
 
 def _box_type_prefix(package_id: str) -> str:
     return package_id.split("-", 1)[0]
+
+
+def _contrast_text_color(hex_color: str) -> str:
+    """Return white or dark text colour based on perceived luminance of hex_color."""
+    hex_clean = hex_color.lstrip("#")
+    r = int(hex_clean[0:2], 16) / 255.0
+    g = int(hex_clean[2:4], 16) / 255.0
+    b = int(hex_clean[4:6], 16) / 255.0
+    luminance = 0.299 * r + 0.587 * g + 0.114 * b
+    return "#111111" if luminance >= 0.55 else "#ffffff"
 
 
 def _cuboid_edge_coords(
@@ -108,6 +120,7 @@ def plot_packing(
     container = solution.container
     pkg_map = {pkg.id: pkg for pkg in packages}
     summary = summarise(solution, packages)
+    placements = solution.placements
 
     fig = go.Figure()
 
@@ -132,27 +145,34 @@ def plot_packing(
     }
     legend_shown: set[str] = set()
 
-    edge_xs: list[int | None] = []
-    edge_ys: list[int | None] = []
-    edge_zs: list[int | None] = []
-    label_xs: list[float] = []
-    label_ys: list[float] = []
-    label_zs: list[float] = []
-    label_texts: list[str] = []
-    label_hovers: list[str] = []
+    ok_edge_xs: list[int | None] = []
+    ok_edge_ys: list[int | None] = []
+    ok_edge_zs: list[int | None] = []
+    bad_edge_xs: list[int | None] = []
+    bad_edge_ys: list[int | None] = []
+    bad_edge_zs: list[int | None] = []
 
-    for pl in solution.placements:
+    labels_by_color: dict[str, dict[str, list[object]]] = {
+        "#111111": {"x": [], "y": [], "z": [], "text": [], "hover": []},
+        "#ffffff": {"x": [], "y": [], "z": [], "text": [], "hover": []},
+    }
+
+    for idx, pl in enumerate(placements):
         prefix = _box_type_prefix(pl.package_id)
         color = color_map.get(prefix, "#1f77b4")
         pkg = pkg_map.get(pl.package_id)
         weight_kg = pkg.weight if pkg is not None else 0.0
         vol_m3 = pl.volume / 1_000_000.0
+        sup_ratio = placement_support_ratio(pl, placements[:idx] + placements[idx + 1 :])
+        is_unsupported = sup_ratio + 1e-9 < _UNSUPPORTED_THRESHOLD
+
         hover_text = (
             f"<b>{pl.package_id}</b><br>"
             f"Pos (x,y,z): ({pl.x}, {pl.y}, {pl.z}) cm<br>"
             f"Dims (dx,dy,dz): ({pl.dx}, {pl.dy}, {pl.dz}) cm<br>"
             f"Volume: {vol_m3:.4f} m³ ({pl.volume:,} cm³)<br>"
-            f"Weight: {weight_kg:.2f} kg"
+            f"Weight: {weight_kg:.2f} kg<br>"
+            f"Support ratio: {sup_ratio:.3f} ({sup_ratio * 100:.1f}%)"
         )
 
         show_legend = prefix not in legend_shown
@@ -160,22 +180,31 @@ def plot_packing(
         fig.add_trace(_cuboid_mesh_trace(pl, color, hover_text, prefix, show_legend))
 
         bx, by, bz = _cuboid_edge_coords(pl.x, pl.y, pl.z, pl.x2, pl.y2, pl.z2)
-        edge_xs.extend(bx)
-        edge_ys.extend(by)
-        edge_zs.extend(bz)
+        if is_unsupported:
+            bad_edge_xs.extend(bx)
+            bad_edge_ys.extend(by)
+            bad_edge_zs.extend(bz)
+            label_text = f"{pl.package_id} (!)"
+        else:
+            ok_edge_xs.extend(bx)
+            ok_edge_ys.extend(by)
+            ok_edge_zs.extend(bz)
+            label_text = pl.package_id
 
-        label_xs.append(pl.x + pl.dx / 2.0)
-        label_ys.append(pl.y + pl.dy / 2.0)
-        label_zs.append(pl.z + pl.dz / 2.0)
-        label_texts.append(pl.package_id)
-        label_hovers.append(hover_text)
+        text_color = _contrast_text_color(color)
+        bucket = labels_by_color[text_color]
+        bucket["x"].append(pl.x + pl.dx / 2.0)
+        bucket["y"].append(pl.y + pl.dy / 2.0)
+        bucket["z"].append(pl.z + pl.dz / 2.0)
+        bucket["text"].append(label_text)
+        bucket["hover"].append(hover_text)
 
-    if edge_xs:
+    if ok_edge_xs:
         fig.add_trace(
             go.Scatter3d(
-                x=edge_xs,
-                y=edge_ys,
-                z=edge_zs,
+                x=ok_edge_xs,
+                y=ok_edge_ys,
+                z=ok_edge_zs,
                 mode="lines",
                 line={"color": "#222222", "width": 2},
                 name="Box edges",
@@ -184,23 +213,38 @@ def plot_packing(
             )
         )
 
-    if label_texts:
+    if bad_edge_xs:
         fig.add_trace(
             go.Scatter3d(
-                x=label_xs,
-                y=label_ys,
-                z=label_zs,
-                mode="text",
-                text=label_texts,
-                textfont={"size": 10, "color": "#111111"},
-                hovertext=label_hovers,
-                hoverinfo="text",
-                name="Box labels",
-                showlegend=False,
+                x=bad_edge_xs,
+                y=bad_edge_ys,
+                z=bad_edge_zs,
+                mode="lines",
+                line={"color": "#ff0000", "width": 6},
+                name="unsupported (<75%)",
+                showlegend=True,
+                hoverinfo="skip",
             )
         )
 
-    packed_ids = {pl.package_id for pl in solution.placements}
+    for text_color, bucket in labels_by_color.items():
+        if bucket["text"]:
+            fig.add_trace(
+                go.Scatter3d(
+                    x=bucket["x"],
+                    y=bucket["y"],
+                    z=bucket["z"],
+                    mode="text",
+                    text=bucket["text"],
+                    textfont={"size": 11, "color": text_color},
+                    hovertext=bucket["hover"],
+                    hoverinfo="text",
+                    name=f"Labels ({text_color})",
+                    showlegend=False,
+                )
+            )
+
+    packed_ids = {pl.package_id for pl in placements}
     unpacked_ids = [pkg.id for pkg in packages if pkg.id not in packed_ids]
     unused_vol_m3 = max(0.0, container.volume_m3 - summary["packed_volume_m3"])
     unused_pct = max(0.0, 100.0 - summary["utilisation_pct"])

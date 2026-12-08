@@ -58,7 +58,7 @@
     - `"l1"`: `L + W + H` ($L_1$ norm / sum of dimensions)
     - `"l2"`: `L^2 + W^2 + H^2` (squared $L_2$ norm)
 - **Placement preference:** For each package, evaluate all `(EP, allowed_orientation)` pairs satisfying container bounds, strict non-overlap, and payload capacity; select the feasible pair minimizing `(z, y, x, orientation_index)` (bottom-back-left preference).
-- **Base support (`min_support = 0.0` default):** Implemented optional `min_support` fraction checking in `pack_extreme_point`, but kept default `0.0` because load-bearing and vertical stability physics are out of scope per the brief; `support_mean` and `support_min` are computed and reported diagnostically in `src/metrics.py`.
+- **Base support (primary setting `min_support = 0.75`):** Although detailed load-bearing physics (`Package.load_bearing`) remains out of scope per the brief, running with `min_support = 0.0` allowed physically impossible fully floating boxes (`support_min = 0.000` on `large` and `large_weight_stress` for `linf` and `l2`). Therefore, **`min_support = 0.75` is the primary evaluation setting** (at least 75% of each box's base area must rest on the floor or placed box top faces), while `min_support = 0.0` is retained for comparison (`_nosupport` figures and CSV rows). The same `min_support = 0.75` rule will be enforced on the hybrid solver for a fair comparison.
 - **Meta-baseline (`pack_meta_baseline`):** Runs EP first-fit across `("volume", "linf", "l1", "l2")` and selects the best solution by highest utilisation % (packed volume), tie-broken by `n_packed`, then rule order.
 - **Upper bounds and gap (`src/metrics.py`):**
   - `volume_upper_bound_pct`: `min(100, total_box_volume / container_volume * 100)`.
