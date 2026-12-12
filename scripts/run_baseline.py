@@ -20,6 +20,7 @@ from src.baseline import pack_extreme_point, pack_meta_baseline
 from src.dataset import load_instance_json
 from src.feasibility import check_solution
 from src.metrics import summarise
+from src.plots import plot_packing_png
 from src.viz import plot_packing
 
 
@@ -178,11 +179,18 @@ def main(argv: list[str] | None = None) -> int:
 
             fig_path = _figure_path(figures_dir, instance_name, min_support)
             sup_label = "primary, min_support=0.75" if abs(min_support - 0.75) < 1e-9 else f"min_support={min_support:.2f}"
+            title_str = f"EP Baseline ({instance_name}, {sup_label}, best={first_best.metadata['sort_rule']})"
             plot_packing(
                 first_best,
                 packages,
-                title=f"EP Baseline ({instance_name}, {sup_label}, best={first_best.metadata['sort_rule']})",
+                title=title_str,
                 out_html=fig_path,
+            )
+            plot_packing_png(
+                first_best,
+                packages,
+                title=title_str,
+                path=fig_path.with_suffix(".png"),
             )
 
     df = pd.DataFrame(rows)

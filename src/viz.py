@@ -107,16 +107,12 @@ def _cuboid_mesh_trace(
     )
 
 
-def plot_packing(
+def build_packing_figure(
     solution: PackingSolution,
     packages: list[Package],
     title: str,
-    out_html: str | Path,
-) -> Path:
-    """Render an interactive 3D Plotly visualisation of a PackingSolution to HTML."""
-    out_path = Path(out_html)
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-
+) -> go.Figure:
+    """Build an interactive 3D Plotly Figure for a PackingSolution."""
     container = solution.container
     pkg_map = {pkg.id: pkg for pkg in packages}
     summary = summarise(solution, packages)
@@ -272,6 +268,18 @@ def plot_packing(
         },
         margin={"l": 20, "r": 20, "t": 85, "b": 20},
     )
+    return fig
 
+
+def plot_packing(
+    solution: PackingSolution,
+    packages: list[Package],
+    title: str,
+    out_html: str | Path,
+) -> Path:
+    """Render an interactive 3D Plotly visualisation of a PackingSolution to HTML."""
+    out_path = Path(out_html)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fig = build_packing_figure(solution, packages, title)
     fig.write_html(str(out_path), include_plotlyjs="cdn")
     return out_path

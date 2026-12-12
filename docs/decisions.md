@@ -65,3 +65,16 @@
   - `weight_upper_bound_pct`: fractional 0-1 knapsack relaxation ordered by `volume / weight` descending up to `container.max_weight`, expressed as `%` of container volume and capped at `100%`.
   - `upper_bound_pct = min(volume_upper_bound_pct, weight_upper_bound_pct)`, and `gap_pct = upper_bound_pct - utilisation_pct`.
 
+## Day 3: Exact Relaxation, MWIS QUBO, Warm-Start SA, and Repair
+
+- **CP-SAT exact relaxation (`src/exact.py`):** Models integer-cm boundaries, allowed orientations, 6-boolean pairwise non-overlap, and gram-precision payload limit (`60 s` limit, `8` workers, hinted by `baseline_meta`), intentionally **omitting** `min_support >= 0.75`. Because any valid supported solution is also feasible for this relaxation, the CP-SAT optimum / dual bound is a valid **upper bound** on the supported problem.
+- **Candidate generation (`src/candidates.py`):** Combines 4 deterministic EP rules + 30 seeded random-order EP runs (`min_support = 0.75`), collects all feasible evaluated and placed `(box, orientation, position)` tuples, deduplicates, always retains the `baseline_meta` placements, and caps at `K = 40` candidates per box via orientation round-robin ordered by lowest `(z, y, x)`. Conflict edges `(i, j)` link same-box candidates or geometrically overlapping boxes.
+- **MWIS QUBO penalty bound proof sketch (`src/qubo.py`):**
+  - Energy is $E(x) = -\sum_i w_i x_i + \sum_{(i, j) \in E} \lambda_{ij} x_i x_j$ with $w_i = v_i / V_{\text{container}} + \alpha (1 - z_i / H) > 0$ ($\alpha = 0.02$).
+  - **Claim:** If $\lambda_{ij} > \min(w_i, w_j)$ for every $(i, j) \in E$ (implemented as $\lambda_{ij} = \min(w_i, w_j) + \varepsilon$ with $\varepsilon = 10^{-3}$ in `"per_edge"` mode), then every minimum-energy state $x^*$ is an independent set on $G = (V, E)$.
+  - **Proof sketch:** Suppose for contradiction that $x^*$ violates some conflict edge $(i, j) \in E$ with $x_i^* = x_j^* = 1$. Assume without loss of generality $w_i \le w_j$, so $\lambda_{ij} > w_i$. Flipping $x_i^* : 1 \to 0$ changes the objective by $\Delta E = +w_i - \lambda_{ij} x_j^* - \sum_{k \neq j, (i,k) \in E} \lambda_{ik} x_k^* \le w_i - \lambda_{ij} < 0$ (since $\lambda_{ik} \ge 0$ and $x_k^* \in \{0, 1\}$). Dropping the lighter endpoint strictly lowers energy, contradicting minimality of $x^*$.
+  - **Weight limit note:** The container payload cap is global (not pairwise) and is enforced in the repair pipeline rather than via dense all-to-all quadratic slack terms.
+- **SA warm-start beta range (`src/solvers.py`):** Cold SA uses `dwave-samplers` default schedule; `hybrid_warm` and `hybrid_iter` pass the `baseline_meta` binary selection as `initial_states` with cooler `WARM_SA_BETA_RANGE = (15.0, 150.0)` so local neighbourhoods around the baseline are explored without immediately randomising the warm start at high temperature.
+- **Six-stage deterministic repair (`src/repair.py`):** (1) deduplicate box IDs keeping highest $w_i$, (2) drop lowest-$w_i$ overlapping box until overlap-free, (3) drop lowest-$w_i$ box until within payload, (4) iteratively drop lowest-support box with `< 0.75` until stable, (5) gravity compaction (`-z`, `-y`, `-x`) preserving validity & `>= 0.75` support, (6) greedy EP fill of remaining unpacked boxes (`fill_remaining`).
+
+

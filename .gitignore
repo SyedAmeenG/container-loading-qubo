@@ -34,5 +34,10 @@ htmlcov/
 .mypy_cache/
 .ruff_cache/
 
-# Project-specific outputs
+# Project-specific outputs (HTML figures ignored; PNG/GIF figures and CSV results tracked)
+experiments/figures/*.html
+!experiments/figures/*.png
+!experiments/figures/*.gif
+!experiments/results/*.csv
+
 

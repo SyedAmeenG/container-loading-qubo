@@ -1,0 +1,53 @@
+{
+  "instance": "small",
+  "method": "baseline_meta",
+  "utilisation_pct": 61.3466677329358,
+  "n_packed": 5,
+  "placements": [
+    {
+      "package_id": "T3-04",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "dx": 195,
+      "dy": 132,
+      "dz": 221
+    },
+    {
+      "package_id": "T3-20",
+      "x": 195,
+      "y": 0,
+      "z": 0,
+      "dx": 195,
+      "dy": 132,
+      "dz": 221
+    },
+    {
+      "package_id": "T3-26",
+      "x": 390,
+      "y": 0,
+      "z": 0,
+      "dx": 195,
+      "dy": 132,
+      "dz": 221
+    },
+    {
+      "package_id": "T2-07",
+      "x": 0,
+      "y": 132,
+      "z": 0,
+      "dx": 264,
+      "dy": 60,
+      "dz": 103
+    },
+    {
+      "package_id": "T2-26",
+      "x": 264,
+      "y": 132,
+      "z": 0,
+      "dx": 264,
+      "dy": 60,
+      "dz": 103
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+instance,status,best_objective,best_bound,utilisation_pct,bound_pct,n_packed,n_total,runtime_s,time_limit_s,workers,note
+large,FEASIBLE,28940314,35066412.0,87.3344247503195,100.0,17,20,60.17253950000031,60.0,8,No support constraint (valid upper bound for min_support=0.75)
+large_weight_stress,OPTIMAL,23999856,23999856.0,72.42539309872394,72.42539309872394,8,20,2.0851149999998597,60.0,8,No support constraint (valid upper bound for min_support=0.75)
+medium,FEASIBLE,28101020,32753849.0,84.8016513088705,98.8426926112076,12,15,60.14688920000026,60.0,8,No support constraint (valid upper bound for min_support=0.75)
+small,OPTIMAL,23917140,23917140.0,72.1757774837155,72.1757774837155,5,10,0.8543704000003345,60.0,8,No support constraint (valid upper bound for min_support=0.75)

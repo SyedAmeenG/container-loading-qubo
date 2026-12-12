@@ -1,0 +1,7 @@
+
+  You can now view your Streamlit app in your browser.
+
+  Local URL: http://localhost:8509
+  Network URL: http://192.168.1.8:8509
+  External URL: http://106.205.117.222:8509
+
